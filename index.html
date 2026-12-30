@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#100d1b"><meta name="description" content="My AI Video Studio">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg">
+<title>My AI Video Studio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#100d1b;color:#fff;font:16px system-ui;padding:22px}main{max-width:720px;margin:auto}h1{font-size:42px}.grad{color:#d49cff}.card{background:#211a31;border:1px solid #4a385f;border-radius:18px;padding:18px;margin:18px 0}label{display:block;margin:14px 0 7px;font-weight:700}textarea,select{width:100%;padding:13px;border-radius:10px;border:1px solid #67517f;background:#130f1d;color:white;font:inherit}textarea{min-height:140px}button{width:100%;padding:14px;margin-top:14px;border:0;border-radius:12px;background:linear-gradient(90deg,#9865ff,#ed65b5);color:white;font-weight:800;font-size:16px}#status{margin-top:14px;padding:12px;background:#302342;border-radius:10px;display:none;overflow-wrap:anywhere}video{width:100%;margin-top:14px;display:none}.hint{color:#c5b8d6;font-size:13px}.tag{color:#d8bfff;font-size:12px}
+</style></head><body><main>
+<div class="tag">✦ MY CREATIVE WORKSPACE · INSTALLABLE PWA</div>
+<h1>My AI <span class="grad">Video Studio</span></h1>
+<p class="hint">Create short videos from text prompts. Add this website to your Android home screen for an app-like experience.</p>
+<section class="card"><h2>🎬 Create a video</h2>
+<label for="prompt">Your video prompt</label>
+<textarea id="prompt" maxlength="1800" placeholder="Describe the character, action, location, camera movement and visual style..."></textarea>
+<label for="ratio">Video format</label><select id="ratio"><option value="9:16">9:16 — Reels / Shorts</option><option value="16:9">16:9 — YouTube</option><option value="1:1">1:1 — Square</option></select>
+<button id="generate">Generate video</button>
+<div id="status" role="status" aria-live="polite"></div><video id="result" controls playsinline></video><a id="download" download="my-ai-video.mp4" style="display:none;color:#e1c8ff">Download MP4</a>
+<p class="hint">Video generation requires a connected provider and may use paid credits.</p></section>
+<section class="card"><h2>📲 Install</h2><p class="hint">In Chrome, open the menu ⋮ and choose “Add to Home screen” or “Install app”.</p></section>
+</main><script>
+const API_BASE=""; // After deploying the backend, paste its Worker URL here.
+const $=s=>document.querySelector(s);
+$("#generate").onclick=async()=>{const prompt=$("#prompt").value.trim();if(prompt.length<12){$("#status").style.display="block";$("#status").textContent="Please enter a more detailed prompt.";return}
+if(!API_BASE){$("#status").style.display="block";$("#status").textContent="Backend not connected yet. Deploy the included Worker and set API_BASE to its URL.";return}
+const b=$("#generate");b.disabled=true;$("#status").style.display="block";$("#status").textContent="Request sent. Video generation may take several minutes.";
+try{const r=await fetch(API_BASE.replace(/\/$/,"")+"/api/generate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt,aspect_ratio:$("#ratio").value})});if(!r.ok){let j={};try{j=await r.json()}catch{}throw Error(j.error||"Generation failed: "+r.status)}const blob=await r.blob();const u=URL.createObjectURL(blob);$("#result").src=u;$("#result").style.display="block";$("#download").href=u;$("#download").style.display="inline-block";$("#status").textContent="Video ready!"}catch(e){$("#status").textContent=e.message}finally{b.disabled=false}};
+if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));
+</script></body></html>
